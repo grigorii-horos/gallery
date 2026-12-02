@@ -28,6 +28,16 @@ pub mod thumbs;
 pub mod tray;
 pub mod triage;
 
+/// Held by tests that build or run plans: they all share the process's
+/// incompressible store, whose stamp is part of a plan's fingerprint, so a
+/// run in one test would make another test's plan stale.
+#[cfg(test)]
+pub(crate) fn store_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};

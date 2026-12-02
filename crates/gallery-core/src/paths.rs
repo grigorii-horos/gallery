@@ -55,18 +55,25 @@ fn test_root() -> Option<&'static Path> {
 }
 
 /// Where test runs keep their state for the executable `exe`: only a
-/// test-harness binary (`target/<profile>/deps/<name>`) is redirected, to
-/// `target/test-state`. Cargo builds the plain binaries with the `test-paths`
-/// feature too during `cargo test`; those (`target/<profile>/gallery`) must
-/// keep the real places.
+/// test-harness binary is redirected, to `target/test-state`. Cargo puts
+/// those in `target/<profile>/deps/<name>` (before 1.100) or
+/// `target/<profile>/build/<package>/<hash>/out/<name>` (the build-dir
+/// layout of Cargo 1.100). Cargo builds the plain binaries with the
+/// `test-paths` feature too during `cargo test`; the ones it leaves in
+/// `target/<profile>/` (`gallery`, `gallery-gui`) must keep the real places.
 #[cfg(all(debug_assertions, any(test, feature = "test-paths")))]
 fn test_state_dir_for(exe: &Path) -> Option<PathBuf> {
-    let deps = exe.parent()?;
-    if deps.file_name()? != "deps" {
+    let name = |n: usize| exe.ancestors().nth(n).and_then(Path::file_name);
+    let target = if name(1)? == "deps" {
+        // target/<profile>/deps/<exe>
+        exe.ancestors().nth(3)?
+    } else if name(1)? == "out" && name(4)? == "build" {
+        // target/<profile>/build/<package>/<hash>/out/<exe>
+        exe.ancestors().nth(6)?
+    } else {
         return None;
-    }
-    // target/<profile>/deps/<exe>: the target dir is three levels up.
-    Some(exe.ancestors().nth(3)?.join("test-state"))
+    };
+    Some(target.join("test-state"))
 }
 
 #[cfg(not(debug_assertions))]
@@ -112,9 +119,10 @@ mod tests {
             return;
         }
         let exe = std::env::current_exe().unwrap();
-        let target = exe.ancestors().nth(3).unwrap();
+        let state = test_state_dir_for(&exe).expect("a test-harness binary");
+        assert!(state.parent().unwrap().ends_with("target"), "{state:?}");
         for p in [data_dir().unwrap(), cache_dir().unwrap()] {
-            assert!(p.starts_with(target.join("test-state")), "{p:?}");
+            assert!(p.starts_with(&state), "{p:?}");
         }
         assert_ne!(cache_dir(), dirs::cache_dir().map(|d| d.join("gallery")));
     }
@@ -125,6 +133,15 @@ mod tests {
         assert_eq!(
             test_state_dir_for(&t.join("debug/deps/gallery-1a2b")),
             Some(t.join("test-state"))
+        );
+        // Cargo 1.100's build-dir layout.
+        assert_eq!(
+            test_state_dir_for(&t.join("debug/build/gallery-core/1a2b/out/gallery_core-1a2b")),
+            Some(t.join("test-state"))
+        );
+        assert_eq!(
+            test_state_dir_for(&t.join("debug/build/x/1a2b/gallery")),
+            None
         );
         // The plain binaries Cargo leaves in target/<profile>.
         assert_eq!(test_state_dir_for(&t.join("debug/gallery")), None);
