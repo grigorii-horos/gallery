@@ -490,6 +490,7 @@
   "decide_name_hint": "Otro destino no ayudará aquí: corrige la plantilla del preajuste de nombre en la configuración; el plan se actualiza solo.",
   "decide_target_for": "Destino para los archivos marcados",
   "decide_choose": "Elige un destino…",
+  "decide_show_all_targets": "Mostrar todos los destinos (+{{n, number}})",
   "decide_suggested_missing": "El destino sugerido «{{name}}» no está en la configuración.",
   "decide_stale_title": "el archivo cambió tras el escaneo: la decisión anterior ya no se aplica",
   "decide_stale": "archivo modificado, el plan se actualizará",

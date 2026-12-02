@@ -461,6 +461,7 @@
   "decide_name_hint": "Another target will not help here: fix the name preset template in the config; the plan refreshes by itself.",
   "decide_target_for": "Target for the checked files",
   "decide_choose": "Choose a target…",
+  "decide_show_all_targets": "Show all targets (+{{n, number}})",
   "decide_suggested_missing": "The suggested target “{{name}}” is not in the config.",
   "decide_stale_title": "the file changed after the scan: the earlier decision no longer applies",
   "decide_stale": "file changed, plan will refresh",

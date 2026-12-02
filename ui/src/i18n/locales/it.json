@@ -490,6 +490,7 @@
   "decide_name_hint": "Un’altra destinazione non aiuta qui: correggi il modello del preset di nome nella configurazione; il piano si aggiorna da solo.",
   "decide_target_for": "Destinazione per i file selezionati",
   "decide_choose": "Scegli una destinazione…",
+  "decide_show_all_targets": "Mostra tutte le destinazioni (+{{n, number}})",
   "decide_suggested_missing": "La destinazione suggerita «{{name}}» non è nella configurazione.",
   "decide_stale_title": "il file è cambiato dopo la scansione: la decisione precedente non vale più",
   "decide_stale": "file modificato, il piano si aggiornerà",

@@ -31,6 +31,8 @@ export interface AppStatus {
 export interface SourceSummary {
   id: string;
   path: string;
+  /** `path` with `~` expanded: the `source_root` of its files in a local plan. */
+  root?: string;
   server_path: string | null;
   recursive: boolean;
   skip: string[];

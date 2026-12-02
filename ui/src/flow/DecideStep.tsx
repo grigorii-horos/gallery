@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 import { useTranslation } from "react-i18next";
 import { t } from "../i18n";
 import { date as formatDate } from "../i18n/format";
-import { errorText, type OverrideAction, type OverrideResult, type ReviewItem, type ReviewMember } from "../api";
+import { errorText, type ConfigSummary, type OverrideAction, type OverrideResult, type ReviewItem, type ReviewMember } from "../api";
 import type { AppData } from "../store";
 import { baseName } from "../plan/model";
 import { thumbQueue as queue } from "../plan/queue";
-import { targetChoices } from "../plan/targets";
+import { sourceIdsOf, targetChoices, targetsForSources } from "../plan/targets";
 import { Thumb } from "../plan/Thumb";
 import { AiMetaView } from "../plan/AiMetaView";
 import type { TargetChoice } from "../plan/TracePanel";
@@ -60,11 +60,13 @@ const memberOf = (i: ReviewItem): ReviewMember => ({ source_path: i.source, size
 export function DecideStep({ data, plan }: { data: AppData; plan: PlanState }) {
   const { t } = useTranslation();
   const targets = useMemo(() => targetChoices(data.summary, t), [data.summary, t]);
-  return <ReviewBody plan={plan} targets={targets} />;
+  return <ReviewBody plan={plan} targets={targets} cfg={data.summary} />;
 }
 
-function ReviewBody({ plan, targets }: { plan: PlanState; targets: TargetChoice[] }) {
+function ReviewBody({ plan, targets, cfg }: { plan: PlanState; targets: TargetChoice[]; cfg: ConfigSummary | null }) {
   useTranslation();
+  /** The targets the files `items` can go to by their sources. */
+  const fitFor = (items: ReviewItem[]) => targetsForSources(cfg, sourceIdsOf(cfg, items.map((i) => i.source_root)), t);
   const view = plan.view!;
   // Series held by a `series` condition get their own side-by-side card.
   const series = useMemo(() => groupSeries(view.plan.review.filter((r) => !r.series)), [view.plan.review]);
@@ -217,6 +219,7 @@ function ReviewBody({ plan, targets }: { plan: PlanState; targets: TargetChoice[
       series={s}
       first={series[0]?.id === s.id}
       targets={targets}
+      fit={fitFor(s.items)}
       selected={selected}
       decided={decided}
       stale={stale}
@@ -313,6 +316,7 @@ function ReviewBody({ plan, targets }: { plan: PlanState; targets: TargetChoice[
                   key={ev.id}
                   event={ev}
                   targets={targets}
+                  fit={fitFor(ev.items)}
                   choice={choice}
                   files={shown.files}
                   covered={covered.length}
@@ -345,6 +349,8 @@ interface SeriesProps {
   series: Series;
   first: boolean;
   targets: TargetChoice[];
+  /** Of `targets`, those the files' sources can go to. */
+  fit: TargetChoice[];
   selected: ReadonlySet<string>;
   decided: ReadonlyMap<string, OverrideAction>;
   /** Files with a decision made for another version of them. */
@@ -457,22 +463,13 @@ function SeriesBlock(p: SeriesProps) {
             </>
           ) : (
             <>
-              <select
-                className="picker"
-                aria-label={t("decide_target_for")}
+              <TargetPicker
+                label={t("decide_target_for")}
+                all={p.targets}
+                fit={p.fit}
                 value={p.choice}
-                onChange={(e) => p.onChoice(e.target.value)}
-              >
-                <option value="" disabled>
-                  {t("decide_choose")}
-                </option>
-                {p.targets.map((x) => (
-                  <option key={x.name} value={x.name}>
-                    {x.name}
-                  </option>
-                ))}
-                <option value={KEEP}>{t("trace_keep")}</option>
-              </select>
+                onChange={p.onChoice}
+              />
               <button type="button" className="btn primary" disabled={!canApply} onClick={p.onApply}>
                 {p.busy ? t("saving") : checked ? t("decide_apply_n", { n: checked }) : t("decide_apply")}
               </button>
@@ -541,6 +538,7 @@ function ReviewCell({
 function EventBlock({
   event,
   targets,
+  fit,
   choice,
   files,
   covered,
@@ -554,6 +552,7 @@ function EventBlock({
 }: {
   event: EventGroup;
   targets: TargetChoice[];
+  fit: TargetChoice[];
   choice: string;
   /** The files shown in the block (a series card shows all its members). */
   files: number;
@@ -575,17 +574,7 @@ function EventBlock({
       <header className="event-head">
         <strong>{start}</strong>
         <span className="muted">{t("files", { count: files })}</span>
-        <select className="picker" aria-label={t("decide_event_target")} value={choice} onChange={(e) => onChoice(e.target.value)}>
-          <option value="" disabled>
-            {t("decide_choose")}
-          </option>
-          {targets.map((x) => (
-            <option key={x.name} value={x.name}>
-              {x.name}
-            </option>
-          ))}
-          <option value={KEEP}>{t("trace_keep")}</option>
-        </select>
+        <TargetPicker label={t("decide_event_target")} all={targets} fit={fit} value={choice} onChange={onChoice} />
         <button type="button" className="btn primary" disabled={!choice || covered === 0 || busy} onClick={onApply}>
           {busy ? t("saving") : t("decide_event_apply", { n: covered })}
         </button>
@@ -688,5 +677,49 @@ function SeriesReviewCard({
         </footer>
       </div>
     </section>
+  );
+}
+
+const SHOW_ALL = "\u0000all";
+
+/// The target select of a card: only the targets the files' sources can go
+/// to, then "Show all targets" for a deliberate choice outside them.
+function TargetPicker({
+  label,
+  all,
+  fit,
+  value,
+  onChange,
+}: {
+  label: string;
+  all: TargetChoice[];
+  fit: TargetChoice[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  useTranslation();
+  const [showAll, setShowAll] = useState(false);
+  const fitNames = new Set(fit.map((x) => x.name));
+  // A chosen target stays listed even when it is outside the sources.
+  const shown = showAll ? all : all.filter((x) => fitNames.has(x.name) || x.name === value);
+  const hidden = all.length - shown.length;
+  return (
+    <select
+      className="picker"
+      aria-label={label}
+      value={value}
+      onChange={(e) => (e.target.value === SHOW_ALL ? setShowAll(true) : onChange(e.target.value))}
+    >
+      <option value="" disabled>
+        {t("decide_choose")}
+      </option>
+      {shown.map((x) => (
+        <option key={x.name} value={x.name}>
+          {x.name}
+        </option>
+      ))}
+      <option value={KEEP}>{t("trace_keep")}</option>
+      {hidden > 0 && <option value={SHOW_ALL}>{t("decide_show_all_targets", { n: hidden })}</option>}
+    </select>
   );
 }

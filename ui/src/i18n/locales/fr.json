@@ -490,6 +490,7 @@
   "decide_name_hint": "Une autre cible n’y changera rien : corrigez le modèle du préréglage de nom dans la configuration ; le plan s’actualise tout seul.",
   "decide_target_for": "Cible des fichiers cochés",
   "decide_choose": "Choisir une cible…",
+  "decide_show_all_targets": "Afficher toutes les cibles (+{{n, number}})",
   "decide_suggested_missing": "La cible proposée « {{name}} » n’est pas dans la configuration.",
   "decide_stale_title": "le fichier a changé après l’analyse : la décision précédente ne s’applique plus",
   "decide_stale": "fichier modifié, le plan va s’actualiser",
