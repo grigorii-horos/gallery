@@ -461,6 +461,7 @@
   "decide_name_hint": "Ein anderes Ziel hilft hier nicht: Korrigiere die Vorlage der Namens-Voreinstellung in der Konfiguration; der Plan aktualisiert sich selbst.",
   "decide_target_for": "Ziel für die markierten Dateien",
   "decide_choose": "Ziel wählen …",
+  "decide_show_all_targets": "Alle Ziele zeigen (+{{n, number}})",
   "decide_suggested_missing": "Das vorgeschlagene Ziel „{{name}}“ ist nicht in der Konfiguration.",
   "decide_stale_title": "die Datei hat sich nach dem Scan geändert: Die frühere Entscheidung gilt nicht mehr",
   "decide_stale": "Datei geändert, der Plan wird aktualisiert",

@@ -519,6 +519,7 @@
   "decide_name_hint": "Inny cel tu nie pomoże: popraw szablon ustawienia wstępnego nazwy w konfiguracji; plan odświeży się sam.",
   "decide_target_for": "Cel dla zaznaczonych plików",
   "decide_choose": "Wybierz cel…",
+  "decide_show_all_targets": "Pokaż wszystkie cele (+{{n, number}})",
   "decide_suggested_missing": "Proponowanego celu „{{name}}” nie ma w konfiguracji.",
   "decide_stale_title": "plik zmienił się po skanowaniu: wcześniejsza decyzja już nie obowiązuje",
   "decide_stale": "plik zmieniony, plan się odświeży",

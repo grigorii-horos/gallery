@@ -54,6 +54,7 @@ const base: PlanView = {
 };
 
 let view: PlanView = base;
+let config: ConfigSummary = summary;
 
 type Handler = (e: { payload: unknown }) => void;
 const handlers = new Map<string, Handler>();
@@ -65,7 +66,7 @@ const invoke = vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>(async (c
     case "refresh_current":
       return true;
     case "load_config":
-      return summary;
+      return config;
     case "app_status":
       throw new Error("no status in this test");
     case "builtin_presets":
@@ -120,6 +121,7 @@ describe("“Decide”", () => {
     localStorage.clear();
     invoke.mockClear();
     view = base;
+    config = summary;
     history.replaceState(null, "", "#flow");
   });
 
@@ -139,6 +141,42 @@ describe("“Decide”", () => {
     const tags = within(within(series[0]).getByRole("list", { name: "Keywords" })).getAllByRole("listitem");
     expect(tags.map((x) => x.textContent)).toEqual(["invoice", "paper"]);
     expect(within(series[1]).queryByRole("list", { name: "Keywords" })).toBeNull();
+  });
+
+  it("lists only the targets the files' source can go to, the rest on request", async () => {
+    const user = userEvent.setup();
+    const filter = (sources: string[]) => ({ sources, match: null, exclude: null, ai: "x", conditions: [] });
+    const src = (id: string, root: string) => ({
+      id,
+      path: root,
+      root,
+      server_path: null,
+      recursive: false,
+      skip: [],
+      ai_prefix: null,
+      ai_suffix: null,
+    });
+    config = {
+      ...summary,
+      sources: [src("cam", "/media/cam"), src("partner", "/media/partner")],
+      targets: [
+        target("Screenshots"),
+        { ...target("Documents", true), filters: [filter([])] },
+        { ...target("Photos", true), filters: [filter(["cam"])] },
+        { ...target("Partner: Knitting", true), filters: [filter(["partner"])] },
+      ],
+    };
+    const series = await open();
+    const picker = within(series[0]).getByRole("combobox", { name: "Target for the checked files" });
+    const names = () => within(picker).getAllByRole("option").map((o) => o.textContent);
+    expect(names()).toEqual(["Choose a target…", "Screenshots", "Documents", "Photos", "Keep in source", "Show all targets (+1)"]);
+    // A deliberate choice outside the source: show them all, pick, apply.
+    await user.selectOptions(picker, "Show all targets (+1)");
+    expect(names()).toContain("Partner: Knitting");
+    expect(names()).not.toContain("Show all targets (+1)");
+    expect(picker).toHaveValue("Documents");
+    await user.selectOptions(picker, "Partner: Knitting");
+    expect(picker).toHaveValue("Partner: Knitting");
   });
 
   it("groups review files into series and applies a target to the checked ones", async () => {

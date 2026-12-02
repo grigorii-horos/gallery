@@ -305,15 +305,18 @@ macro_rules! num_range {
 }
 num_range!(
     /// A plain number range.
-    PlainRange, Unit::Plain
+    PlainRange,
+    Unit::Plain
 );
 num_range!(
     /// A byte-size range (`1MB..20MB`).
-    ByteRange, Unit::Bytes
+    ByteRange,
+    Unit::Bytes
 );
 num_range!(
     /// A time range in seconds (`..10s`).
-    SecRange, Unit::Seconds
+    SecRange,
+    Unit::Seconds
 );
 
 impl Parse for DateRange {

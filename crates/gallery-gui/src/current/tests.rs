@@ -6,16 +6,19 @@ struct Fx {
     dir: tempfile::TempDir,
     config: PathBuf,
     tools: Tools,
+    _store: std::sync::MutexGuard<'static, ()>,
 }
 
 impl Fx {
     fn new() -> Fx {
+        let _store = crate::store_lock();
         let dir = tempfile::tempdir().unwrap();
         let config = crate::scan::tests::fixture(dir.path());
         Fx {
             dir,
             config,
             tools: Tools::discover().unwrap(),
+            _store,
         }
     }
 

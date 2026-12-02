@@ -432,6 +432,7 @@
   "decide_name_hint": "换一个目标也无济于事：请在配置中修正名称预设的模板；计划会自动刷新。",
   "decide_target_for": "所勾选文件的目标",
   "decide_choose": "选择目标…",
+  "decide_show_all_targets": "显示所有目标（+{{n, number}}）",
   "decide_suggested_missing": "建议的目标“{{name}}”不在配置中。",
   "decide_stale_title": "文件在扫描后发生了变化：之前的决定不再适用",
   "decide_stale": "文件已变化，计划将刷新",

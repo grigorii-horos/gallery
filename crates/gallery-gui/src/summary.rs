@@ -25,6 +25,8 @@ pub struct ConfigSummary {
 pub struct SourceSummary {
     pub id: String,
     pub path: String,
+    /// `path` with `~` expanded: the `source_root` of its files in a local plan.
+    pub root: String,
     pub server_path: Option<String>,
     pub recursive: bool,
     pub skip: Vec<String>,
@@ -121,6 +123,9 @@ fn source(s: &Source) -> SourceSummary {
     SourceSummary {
         id: s.id.clone(),
         path: s.path.display().to_string(),
+        root: gallery_core::config::expand_tilde(&s.path)
+            .display()
+            .to_string(),
         server_path: s.server_path.as_ref().map(|p| p.display().to_string()),
         recursive: s.recursive,
         skip: s.skip.clone(),
@@ -255,7 +260,7 @@ match = "*"
         assert_eq!(
             v["sources"],
             json!([{
-                "id": "cam", "path": "/media/cam", "server_path": "/srv/cam",
+                "id": "cam", "path": "/media/cam", "root": "/media/cam", "server_path": "/srv/cam",
                 "recursive": true, "skip": [".stfolder"],
                 "ai_prefix": "Family archive.", "ai_suffix": null
             }])

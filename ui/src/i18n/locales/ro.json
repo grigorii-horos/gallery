@@ -490,6 +490,7 @@
   "decide_name_hint": "O altă țintă nu ajută aici: corectează șablonul presetării de nume din configurație; planul se reîmprospătează singur.",
   "decide_target_for": "Ținta pentru fișierele bifate",
   "decide_choose": "Alege o țintă…",
+  "decide_show_all_targets": "Arată toate destinațiile (+{{n, number}})",
   "decide_suggested_missing": "Ținta sugerată „{{name}}” nu este în configurație.",
   "decide_stale_title": "fișierul s-a schimbat după scanare: decizia anterioară nu se mai aplică",
   "decide_stale": "fișier modificat, planul se va reîmprospăta",

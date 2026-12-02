@@ -36,8 +36,10 @@ macro_rules! require_tools {
 fn tiny_png(dir: &Path, name: &str) -> PathBuf {
     std::fs::create_dir_all(dir).unwrap();
     let path = dir.join(name);
+    // -strip: builds that embed an ICC profile or text chunks make a PNG of
+    // several KB, which an AVIF does undercut.
     let out = Command::new("magick")
-        .args(["-size", "8x8", "xc:white"])
+        .args(["-size", "8x8", "xc:white", "-strip"])
         .arg(&path)
         .output()
         .unwrap();

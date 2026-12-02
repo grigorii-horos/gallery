@@ -57,12 +57,15 @@ jobs:
         continue-on-error: true # tests needing magick skip when it is missing
         env:
           GH_TOKEN: ${{ github.token }}
+        # The release has no AppImage any more: the portable Linux build instead.
         run: |
           mkdir -p "$HOME/tools"
-          gh release download --repo ImageMagick/ImageMagick --pattern '*-gcc-x86_64.AppImage' --dir "$HOME/tools"
-          mv "$HOME/tools"/ImageMagick-*-gcc-x86_64.AppImage "$HOME/tools/magick"
-          chmod +x "$HOME/tools/magick"
-          echo "$HOME/tools" >> "$GITHUB_PATH"
+          gh release download --repo ImageMagick/ImageMagick --pattern '*-portable-Q16-HDRI-linux-x64.tar.xz' --dir "$HOME/tools"
+          tar -xf "$HOME/tools"/ImageMagick-*-linux-x64.tar.xz -C "$HOME/tools"
+          bin=$(echo "$HOME/tools"/ImageMagick-*-linux-x64/bin)
+          "$bin/magick" -version
+          "$bin/magick" -list format | grep -E '^ *(AVIF|HEIC|JPEG|PNG|WEBP)\b' || true
+          echo "$bin" >> "$GITHUB_PATH"
 
       - name: macOS packages
         if: runner.os == 'macOS'
